@@ -1,0 +1,29 @@
+#!/bin/sh
+# awdl-off - force the awdl0 interface down so macOS stops running AWDL
+# (the peer-to-peer radio used by AirDrop/AirPlay) in the background.
+#
+# Called by launchd every 30 seconds; also usable by hand:
+#   awdl-off          ensure awdl0 is down
+#   awdl-off up       bring awdl0 back up (next timer tick will lower it again)
+#   awdl-off status   print the interface flags
+
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+IF=awdl0
+
+# Nothing to do when the interface does not exist (no Wi-Fi hardware)
+/sbin/ifconfig "$IF" >/dev/null 2>&1 || exit 0
+
+case "${1:-down}" in
+up)
+	/sbin/ifconfig "$IF" up && /bin/echo "$(/bin/date '+%F %T') awdl0 set up"
+	;;
+status)
+	/sbin/ifconfig "$IF" | /usr/bin/head -1
+	;;
+*)
+	# Skip the ioctl when the interface is already down
+	if /sbin/ifconfig "$IF" | /usr/bin/head -1 | /usr/bin/grep -qE '(^|[<,])UP([,>]|$)'; then
+		/sbin/ifconfig "$IF" down && /bin/echo "$(/bin/date '+%F %T') awdl0 set down"
+	fi
+	;;
+esac
