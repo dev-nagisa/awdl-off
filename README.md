@@ -81,7 +81,7 @@ them back and `sudo ./install.sh` afterwards.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MITNC-1.0. See [LICENSE](LICENSE).
 
 Inspired by [WiFriedX](https://github.com/mariociabarra/wifriedx) (MIT,
 Copyright (c) 2014 Mario Ciabarra), which solved the same problem with a menu bar
